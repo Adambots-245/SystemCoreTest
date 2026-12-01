@@ -75,6 +75,7 @@ troubleshooting: [`docs/Watching-the-Labs.md`](docs/Watching-the-Labs.md).**
 | `lab6` | Conflict detection: parallel groups or forks with shared requirements throw when they are built |
 | `lab7` | `StateMachine`: declarative states built from commands (uses `lab7GamePiece`) |
 | `lab8` | Telemetry: scheduler events, run IDs, per-command runtimes, the live command tree |
+| `lab9`–`lab16` | Quest headset localization. See [`docs/quest-localization`](docs/quest-localization/README.md). No headset needed: set `questSim` to true |
 
 Extra NetworkTables controls, all under `/SchedulerLab/`: `lab5InnerTrigger`, `lab7GamePiece`, and
 `verboseEvents` (turns the scheduler event stream on).
@@ -102,7 +103,10 @@ Sim GUI's **Display** window, and on a real robot in the 2027 Driver Station.
 src/main/java/org/wpilib/schedulerlab/
 ├── Main.java              # RobotBase.startRobot(Robot::new)
 ├── Robot.java             # TimedRobot: runs the scheduler and logs telemetry every loop
-├── Labs.java              # the eight labs and their NetworkTables bindings
+├── Labs.java              # labs 1-8 and their NetworkTables bindings
+├── QuestLabs.java         # labs 9-16
+├── quest/                 # Quest localization, made to be copied into a robot project
+├── questsim/              # simulated headset and drivetrain
 └── mechanisms/            # Elevator, Wrist, Intake (simulated; each implements Mechanism)
 src/test/java/...          # headless JUnit tests for the scheduler behaviour the labs rely on
 docs/                      # background reading (see below)
@@ -132,6 +136,8 @@ program (as the Sim GUI does), and from a real client connected the way a dashbo
 
 ## Further reading
 
+- [`docs/quest-localization`](docs/quest-localization/README.md): using a Meta Quest for robot
+  localization: research, testing guide, design, and how to integrate it with robot code.
 - [`docs/How-the-Labs-Work.md`](docs/How-the-Labs-Work.md): what coroutines, `yield()`,
   `fork`/`await`, priorities and scopes mean, what the scheduler does each cycle, and a
   walkthrough of every lab with experiments to try. **Start here to understand the code.**

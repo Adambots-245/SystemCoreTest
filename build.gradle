@@ -83,6 +83,9 @@ dependencies {
 test {
     useJUnitPlatform()
     systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
+    // Each test class gets its own JVM, because they share the default NetworkTables instance and
+    // the default scheduler.
+    forkEvery = 1
 }
 
 // Simulation configuration (e.g. environment variables).

@@ -2,9 +2,9 @@
 
 How to connect a headset to a simulated robot, what to measure, and when a SystemCore is needed.
 
-> The steps come from QuestNav's source code and documentation. **They haven't been run on a
-> headset yet.** Steps marked *(untried)* are our inference. Please correct this page as you go.
-> Parts 3 and later need the Quest code described in [Spec.md](Spec.md), which isn't built yet.
+> The headset steps come from QuestNav's source code and documentation. **They haven't been run on a
+> headset yet.** Steps marked *(untried)* are our inference. Please correct this page as you go. The labs
+> have been run with a simulated headset.
 
 ## Part 1: What you need
 
@@ -146,6 +146,33 @@ it back on and do **A**. If they disagree, finding out why is the interesting pa
 
 - Error **grows in proportion to distance:** suspect the printed size or the camera calibration.
 - Error is **constant:** suspect the lens offset or where you measured from.
+
+## The labs
+
+Start a lab by setting its flag, under **SchedulerLab**, to **true**. Each switches itself off at the end
+and prints a `RESULT` line.
+
+| Lab | Shows | With the simulated headset, expect |
+|---|---|---|
+| `lab9` | Connection, frame rate, battery, versions | About 50 frames per second |
+| `lab10` | Which way X, Y and heading point | +1.000 m, +1.010 m, 90.0° |
+| `lab11` | Why the mounting offset matters | Headset moves 0.539 m, robot center 0.000 m |
+| `lab12` | Pose reset, accepted and refused | About 100 ms, then a refused reset |
+| `lab13` | Disconnect, tracking loss and jumps | All three caught |
+| `lab14` | Drift around a 4 m loop | 4.0 cm (it drifts 1 cm per meter on purpose) |
+| `lab15` | Distance to a tag | Within 1 cm |
+| `lab16` | Feeding a pose estimator (simulated headset only) | Wheels 36.1 cm off, with the Quest about 5 cm |
+
+| Other flag | What it does |
+|---|---|
+| `questSim` | Turns the simulated headset on. It won't start if a real one is connected |
+| `questNext` | With a **real** headset: "I've done that, go on" |
+| `questSimDropout`, `questSimBlind`, `questSimJump` | Faults for the simulated headset: cable out, cameras covered, 1 m jump |
+| `questTagX`, `questTagY`, `questTagZ` | Where the tag is in lab 15, in meters from your starting point |
+
+With a real headset, labs 10, 11, 14 and 15 tell you what to move and wait for `questNext`. Lab 13 watches
+for 30 seconds while you cover or unplug it. Live values are under `/Telemetry/SchedulerLab/Quest/`. In
+AdvantageScope, `robotPose` and `rawPose` can be dragged onto a 3D view.
 
 ## Part 5: The test ladder
 

@@ -1,6 +1,7 @@
 # Design: Quest Localization Labs
 
-**Status: approved December 1, 2026. Not built yet.**
+**Status: approved and built December 1, 2026. It works with a simulated headset. Not yet run on a real
+headset or a SystemCore.**
 
 ## Why
 
@@ -86,13 +87,16 @@ fits whichever framework the robot code uses.
 - **`QuestMeasurementConsumer`**: `accept(Pose2d pose, double timestampSeconds, Matrix<N3, N1> stdDevs)`.
   This is the same shape as `PoseEstimator.addVisionMeasurement`, so a drivetrain method reference
   fits.
-- **`QuestConfig`**: the robot-to-Quest transform, standard deviations, maximum frame age (0.25 s) and
-  maximum jump (0.5 m between frames).
+- **`QuestConfig`**: the robot-to-Quest transform, standard deviations, maximum frame age (0.25 s), and
+  the largest move (0.5 m) and turn (45°) between two frames. A turn limit was added while building: a
+  heading jump is as harmful as a position jump.
 - **`QuestLocalizer`**
   - `periodic()`: call once per loop. Calls QuestNav's `commandPeriodic()` and reads every unread frame.
   - `addMeasurements(consumer)`: passes on each *trusted* frame since the last call.
   - `resetPose(Pose3d robotPose)`: converts to a headset pose, sends it, and reports success or failure.
   - `getRobotPose()`, `getRawQuestPose()`, `getState()`.
+- **`QuestIO` and `QuestNavIO`** (added while building): the headset connection behind an interface, so
+  tests can play the headset and QuestNav's details stay in one file.
 
 **States**
 
@@ -105,15 +109,18 @@ fits whichever framework the robot code uses.
 | `TRUSTED` | None of the above | Yes |
 
 Connection **and** tracking are both checked, because `isTracking()` stayed true after frames stopped.
-`NEEDS_RESET` clears only when a reset is acknowledged.
+`NEEDS_RESET` clears only when a reset is acknowledged **and** a frame captured after that is close to
+the requested pose. The second part was added while building, because of
+[#180](https://github.com/QuestNav/QuestNav/issues/180) and because QuestNav doesn't match answers to
+requests.
 
 ### SchedulerLab part
 
 - **`vendordeps/questnavlib.json`**, pinned.
 - **`SimulatedQuest`**: publishes the same messages as the app, and answers resets. Desktop simulation
   only, off by default, and it won't start if a real headset is connected. Flags under
-  `SchedulerLab/`: `questSim`, `questSimDropout` (stop sending) and `questSimJump` (1 m jump). Adds a
-  known drift and mounting offset, so labs have a right answer.
+  `SchedulerLab/`: `questSim`, `questSimDropout` (stop sending), `questSimBlind` (lose tracking) and
+  `questSimJump` (1 m jump). Adds a known drift and mounting offset, so labs have a right answer.
 - **`QuestLabs`**: labs 9–16, started by flags like the existing labs. They require no mechanism, so
   they run while disabled.
 - **Telemetry** under `/Telemetry/SchedulerLab/Quest/`: raw pose, robot pose, state, latency, battery,
@@ -138,7 +145,7 @@ trap where `addVisionMeasurement` silently does nothing until odometry has been 
 
 ### Integration guide
 
-A new `Integration-Guide.md` for the students:
+[Integration-Guide.md](Integration-Guide.md), for the students:
 
 1. Files to copy, the vendor library, and the package name to change.
 2. Measuring the mounting offset. On a 3S the lens plane isn't tilted.
@@ -168,10 +175,10 @@ A new `Integration-Guide.md` for the students:
 ## Order of work
 
 1. ~~Merge the alpha-8 branch.~~ Done.
-2. Vendor library, `QuestLocalizer` and `SimulatedQuest`, with tests.
-3. Labs 9–16.
-4. Run with the Quest 3S. Correct the labs and Testing-Guide.md.
-5. Integration-Guide.md.
+2. ~~Vendor library, `QuestLocalizer` and `SimulatedQuest`, with tests.~~ Done.
+3. ~~Labs 9–16.~~ Done.
+4. ~~Integration-Guide.md.~~ Done.
+5. Run with the Quest 3S. Correct the labs and guides.
 6. Bare SystemCore.
 7. Hand to the students.
 
@@ -181,7 +188,7 @@ A new `Integration-Guide.md` for the students:
 |---|---|
 | Beta 1 breaks the library | Stay on alpha-8 here until QuestNav publishes a new build |
 | Downloads disappear | The app is attached to a Release ([`quest/app`](../../quest/app/README.md)). Source copy as a fallback for the library |
-| QuestNav's protocol changes ([#203](https://github.com/QuestNav/QuestNav/pull/203)) | Only `QuestLocalizer` and `SimulatedQuest` know about it |
+| QuestNav's protocol changes ([#203](https://github.com/QuestNav/QuestNav/pull/203)) | Only `QuestNavIO` and `SimulatedQuest` know about it |
 | Field origin changes | Local origin only. On the Integration-Guide checklist |
 | The robot code isn't on WPILib 2027 yet | Students integrate once it is. The portable part won't compile on 2026 |
 | Headset tag corrections look like jumps | Tag fusion off for labs 9–14. Set the jump limit from lab 15 measurements |

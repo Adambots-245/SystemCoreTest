@@ -37,6 +37,14 @@ public final class Labs {
     "Conflict detection",
     "StateMachine",
     "Telemetry",
+    "Headset connection",
+    "Axes",
+    "Mounting offset",
+    "Pose reset",
+    "Trust",
+    "Drift",
+    "Tag distance",
+    "Pose estimator",
   };
 
   /** Lab numbers currently running. Labs require no mechanisms, so several can run at once. */
@@ -99,7 +107,7 @@ public final class Labs {
   }
 
   /** Binds a lab command to SchedulerLab/lab&lt;n&gt; and makes the flag self-resetting. */
-  private void bind(int n, Command lab) {
+  void bind(int n, Command lab) {
     BooleanEntry flag = m_table.getBooleanTopic("lab" + n).getEntry(false);
     flag.set(false);
     Command wrapped =
@@ -125,12 +133,12 @@ public final class Labs {
   /** Describes the labs that are running right now, e.g. "4 Priorities". */
   public String describeActiveLabs() {
     if (m_activeLabs.isEmpty()) {
-      return "none - set SchedulerLab/lab1..lab8 to true";
+      return "none - set SchedulerLab/lab1..lab16 to true";
     }
     return m_activeLabs.stream().map(n -> n + " " + TITLES[n]).collect(Collectors.joining(", "));
   }
 
-  private static void banner(int n, String title, String... lines) {
+  static void banner(int n, String title, String... lines) {
     System.out.println();
     System.out.println("========== LAB " + n + ": " + title + " ==========");
     for (String line : lines) {
@@ -138,7 +146,7 @@ public final class Labs {
     }
   }
 
-  private static void say(int n, String msg) {
+  static void say(int n, String msg) {
     System.out.println("[LAB" + n + "] " + msg);
   }
 

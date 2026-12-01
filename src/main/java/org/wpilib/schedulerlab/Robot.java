@@ -5,6 +5,7 @@ import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.driverstation.DriverStationDisplay;
 import org.wpilib.framework.TimedRobot;
+import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.schedulerlab.mechanisms.Elevator;
 import org.wpilib.schedulerlab.mechanisms.Intake;
 import org.wpilib.schedulerlab.mechanisms.Wrist;
@@ -31,6 +32,9 @@ public class Robot extends TimedRobot {
   private final Intake m_intake = new Intake();
 
   private final Labs m_labs = new Labs(m_elevator, m_wrist, m_intake);
+
+  private final QuestLabs m_questLabs =
+      new QuestLabs(m_labs, NetworkTableInstance.DEFAULT_PORT);
 
   /** Published to NetworkTables under /Telemetry/SchedulerLab/. */
   private final TelemetryTable m_telemetry = Telemetry.getTable("SchedulerLab");
@@ -76,6 +80,11 @@ public class Robot extends TimedRobot {
     System.out.println("   lab6  Conflict detection");
     System.out.println("   lab7  StateMachine (uses lab7GamePiece)");
     System.out.println("   lab8  Telemetry (events, run IDs, timings)");
+    System.out.println("   lab9  Headset connection    lab13 Trust");
+    System.out.println("   lab10 Axes                  lab14 Drift around a loop");
+    System.out.println("   lab11 Mounting offset       lab15 Distance to a tag");
+    System.out.println("   lab12 Pose reset            lab16 Feeding a pose estimator");
+    System.out.println(" Labs 9-16 use a Quest headset. Without one, set questSim to true first.");
     System.out.println(" The flag resets itself when the lab finishes.");
     System.out.println(" Live state is under /Telemetry/SchedulerLab/.");
     System.out.println("==============================================================");
@@ -83,6 +92,9 @@ public class Robot extends TimedRobot {
 
   @Override
   public void robotPeriodic() {
+    // Read the headset first, so commands see this loop's data.
+    m_questLabs.periodic();
+
     // The one required integration point: tick the v3 scheduler every loop.
     Scheduler.getDefault().run();
 
@@ -99,6 +111,7 @@ public class Robot extends TimedRobot {
     m_telemetry.log("Elevator", m_elevator);
     m_telemetry.log("Wrist", m_wrist);
     m_telemetry.log("Intake", m_intake);
+    m_telemetry.log("Quest", m_questLabs);
     m_telemetry.log("Scheduler", Scheduler.getDefault());
 
     // The Driver Station display (also shown in the Sim GUI's "Display" window): a quick readout
@@ -115,6 +128,7 @@ public class Robot extends TimedRobot {
         m_intake.getAngle(),
         m_intake.rollersOn() ? "ON" : "off",
         commandNames(m_intake));
+    DriverStationDisplay.addData("Quest", m_questLabs.describe());
     DriverStationDisplay.updateLines();
   }
 

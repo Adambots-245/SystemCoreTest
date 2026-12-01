@@ -4,8 +4,8 @@ Can a Meta Quest headset on the robot tell us where we are on the field better t
 alone? This branch is for finding out with a **Quest 3S**. It starts on a desk with a laptop and a
 headset. The finished labs are meant to be integrated into the robot code later.
 
-> **Status (December 1, 2026): research and approved design.** No Quest code has been added to the
-> project yet. Nothing here has been run on a real headset or a SystemCore. Each document says what
+> **Status (December 1, 2026): built and tested with a simulated headset.** Nothing here has been run on
+> a real headset or a SystemCore yet. Each document says what
 > was tested, what was read from source, and what is still unknown.
 
 ## Documents
@@ -14,8 +14,16 @@ headset. The finished labs are meant to be integrated into the robot code later.
 |---|---|
 | [Research.md](Research.md) | Which libraries exist, whether they work with WPILib 2027 alpha-8, the rules, and the risks |
 | [Testing-Guide.md](Testing-Guide.md) | Setting up a headset, connecting it to a laptop simulation, and measuring AprilTag distances |
-| [Spec.md](Spec.md) | The proposed design: finished labs and a class to integrate (approved, not built yet) |
+| [Spec.md](Spec.md) | The proposed design: finished labs and a class to integrate (approved and built) |
+| [Integration-Guide.md](Integration-Guide.md) | Moving the finished code into the robot project |
 | [quest/app](../../quest/app/README.md) | Where to download the headset app that matches the library |
+
+## Try it now, without a headset
+
+1. Simulate the robot (`./gradlew run`, or `gradlew run` on Windows).
+2. In the Sim GUI's **NetworkTables** window, open **Transitory Values → SchedulerLab** and set
+   **questSim** to **true**.
+3. Set **lab9** to **true**, then **lab10**, and so on to **lab16**. Read the explanations in the terminal.
 
 ## Short answers
 
