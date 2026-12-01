@@ -130,6 +130,9 @@ program (as the Sim GUI does), and from a real client connected the way a dashbo
 
 ## Further reading
 
+- [`docs/How-the-Labs-Work.md`](docs/How-the-Labs-Work.md): what coroutines, `yield()`,
+  `fork`/`await`, priorities and scopes mean, what the scheduler does each cycle, and a
+  walkthrough of every lab with experiments to try. **Start here to understand the code.**
 - [`docs/Watching-the-Labs.md`](docs/Watching-the-Labs.md): starting labs and viewing the
   mechanism in the Sim GUI, plus opening AdvantageScope on each OS for graphs and command details.
 - [`docs/SystemCore-Electrical-Guide.md`](docs/SystemCore-Electrical-Guide.md): what changes
