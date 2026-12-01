@@ -19,6 +19,16 @@ public class Wrist implements Mechanism, TelemetryLoggable {
     setDefaultCommand(idle());
   }
 
+  /**
+   * Lets this mechanism's commands run while the robot is disabled, so the labs work without
+   * enabling. That is safe only because the mechanism is simulated. Don't copy this into a
+   * mechanism that drives a real motor.
+   */
+  @Override
+  public boolean controllableDuringDisabled() {
+    return true;
+  }
+
   public double getAngle() {
     return m_angle;
   }

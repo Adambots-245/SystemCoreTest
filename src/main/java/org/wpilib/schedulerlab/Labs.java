@@ -6,6 +6,7 @@ import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.ParallelGroupBuilder;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.SchedulerEvent;
@@ -153,6 +154,10 @@ public final class Labs {
           "REJECTED (outranked by running \"" + r.alreadyRunning().name() + "\")";
       case Scheduler.ScheduleResult.LowerPriorityThanQueuedCommand q ->
           "REJECTED (outranked by queued \"" + q.queuedCommand().name() + "\")";
+      case Scheduler.ScheduleResult.RequiresUnsafeMechanisms u ->
+          "REJECTED (robot is disabled; not controllable: "
+              + u.unsafeMechanisms().stream().map(Mechanism::getName).toList()
+              + ")";
     };
   }
 

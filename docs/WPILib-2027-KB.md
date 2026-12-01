@@ -1,7 +1,8 @@
 # WPILib 2027 / SystemCore — Technical Reference
 
-*Current for **WPILib 2027.0.0-alpha-7** (released September 1, 2026). Checked against the alpha-7
-WPILib and GradleRIO sources, the alpha-7 VS Code project templates, and the 2027 documentation at
+*Current for **WPILib 2027.0.0-alpha-8** (released October 30, 2026). First checked against the
+alpha-7 WPILib and GradleRIO sources and VS Code project templates, then updated for the alpha-8
+changes that affect this project. See also the 2027 documentation at
 [docs.wpilib.org/en/latest](https://docs.wpilib.org/en/latest/). For a gentler introduction, read
 [`Wpilib Changes 2027.md`](Wpilib%20Changes%202027.md) first.*
 
@@ -12,22 +13,23 @@ installed, trust the installed release and its release notes.
 
 ## 1. Versions and setup at a glance
 
-| Item | alpha-7 value |
+| Item | alpha-8 value |
 |---|---|
-| WPILib release | `v2027.0.0-alpha-7` ([release notes and installers](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-7)) |
+| WPILib release | `v2027.0.0-alpha-8` ([release notes and installers](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-8)) |
 | Supported desktop OS | Windows 11 64-bit, Ubuntu 26.04, macOS 15+ (macOS needs `xcode-select --install`). Native Arm64 installers exist for Windows and Linux |
-| Install folder | Windows `C:\Users\Public\wpilib\2027_alpha7` · macOS `~/.wpilib/2027_alpha7` · Linux `~/.local/share/wpilib/2027_alpha7` (or `$XDG_DATA_HOME/wpilib/2027_alpha7`) |
-| VS Code | Use the bundled **2027_alpha7 WPILib VS Code**, not a separately installed VS Code |
+| Install folder | Still named for alpha-7: Windows `C:\Users\Public\wpilib\2027_alpha7` · macOS `~/.wpilib/2027_alpha7` · Linux `~/.local/share/wpilib/2027_alpha7` (or `$XDG_DATA_HOME/wpilib/2027_alpha7`) |
+| VS Code | Use the bundled **2027_alpha8 WPILib VS Code**, not a separately installed VS Code |
 | JDK | Java 25, bundled in `<install folder>/jdk` |
-| Gradle | wrapper 9.4.1; plugin `org.wpilib.GradleRIO` version `2027.0.0-alpha-7` |
-| SystemCore OS image | **14 or newer** is required for alpha-7 (images 10–13 only work with alpha-5/6) |
-| Driver Station | FIRST Driver Station Alpha 7 (the NI Driver Station still connects, but newer features such as OpMode selection and Alerts need the 2027 DS) |
+| Gradle | wrapper 9.4.1; plugin `org.wpilib.GradleRIO` version `2027.0.0-alpha-8` |
+| SystemCore OS image | **14 or newer** is required for alpha-7 and alpha-8 (images 10–13 only work with alpha-5/6) |
+| Driver Station | FIRST Driver Station Alpha 7 or newer (the NI Driver Station still connects, but newer features such as OpMode selection and Alerts need the 2027 DS) |
 | Dashboards | AdvantageScope 2027 alpha, Elastic **alpha 9 or newer** (required for the new `Selectable`), Glass |
-| Vendor libraries | Alpha-6 and older vendordeps **do not** work with alpha-7. Check the [SystemcoreTesting compatibility table](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/README.md) |
+| Vendor libraries | Alpha-6 and older vendordeps **do not** work with alpha-7 or alpha-8. Alpha-7 vendordeps mostly work with alpha-8. Check the [SystemcoreTesting compatibility table](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/README.md) |
 
-Folder names during the alpha are not always the version number: an install folder (and the VS
-Code shortcut) can be named for an earlier alpha than the WPILib version inside it. Alpha
-installs sit side by side. In season the folder will just be the year.
+Folder names during the alpha are not always the version number. **Alpha-8 installs into
+`2027_alpha7`**, next to alpha-7's files, while its shortcuts say `2027_alpha8`. The year key in
+`settings.gradle`, `wpilib_preferences.json` and vendordeps also stays `2027_alpha7`. Only the
+GradleRIO version in `build.gradle` selects alpha-8. In season the folder will just be the year.
 
 ### SystemCore network and access
 
@@ -76,6 +78,18 @@ Pick the file that matches your hardware revision (alpha or beta unit).
   (`org.wpilib.framework.OpModeRobot`, `org.wpilib.opmode.*`, `@Teleop` / `@Autonomous`).
 - **New multi-platform 2027 FIRST Driver Station.**
 
+### New in alpha-8 (what affects this project)
+
+- **Commands are gated by the enable state (breaking).** While the robot is disabled, commands
+  that require a mechanism can't be scheduled and running ones are canceled, unless the
+  mechanism overrides `controllableDuringDisabled()` (see §5.5).
+- **New `ScheduleResult` record `RequiresUnsafeMechanisms` (breaking).** An exhaustive `switch` over
+  `ScheduleResult` no longer compiles until it handles it.
+- `Success` and `AlreadyRunning` also carry a `runId`.
+- Commands v3 also gained `Command.onExit()` (runs however a command ends), `Trigger.ifTrue`, robot
+  mode scopes and a Commands v3 `SysIdRoutine`.
+- Upgrading from alpha-7 is done in place. No import is needed.
+
 ### New in alpha-7 (breaking unless noted)
 
 - **Main class back to a supplier:** `RobotBase.startRobot(Robot::new)`, not
@@ -109,7 +123,7 @@ Pick the file that matches your hardware revision (alpha or beta unit).
 
 ```
 MyProject/
-├── build.gradle                     # plugins: java, application, org.wpilib.GradleRIO 2027.0.0-alpha-7
+├── build.gradle                     # plugins: java, application, org.wpilib.GradleRIO 2027.0.0-alpha-8
 ├── settings.gradle                  # wpilibYear '2027_alpha7'; finds <install folder>/maven per OS
 ├── gradle/wrapper/                  # Gradle 9.4.1
 ├── .wpilib/wpilib_preferences.json  # {"projectYear": "2027_alpha7", "teamNumber": N}
@@ -316,19 +330,21 @@ s.addPeriodic(runnable);                    // looped with a yield every cycle
 
 | Record | `successful()` | Extra field |
 |---|---|---|
-| `Success(command)` | true | |
-| `AlreadyRunning(command)` | true | |
+| `Success(command, runId)` | true | the run ID it was given |
+| `AlreadyRunning(command, runId)` | true | the run ID from when it was first scheduled |
 | `LowerPriorityThanRunningCommand(command, alreadyRunning)` | false | the running command that won |
 | `LowerPriorityThanQueuedCommand(command, queuedCommand)` | false | the queued command that won |
+| `RequiresUnsafeMechanisms(command, unsafeMechanisms)` (alpha-8) | false | the mechanisms that aren't controllable while disabled |
 
 What `run()` does each cycle, in order:
 1. Cancel commands whose scope has ended.
-2. Unbind triggers whose scope has ended.
-3. Run sideloads and periodic callbacks.
-4. Poll the trigger event loop.
-5. Queue default commands for idle mechanisms.
-6. Promote queued commands, resolving conflicts.
-7. Mount and run each command up to its next yield point.
+2. Release triggers whose scope has ended.
+3. While disabled, cancel commands that require a mechanism that isn't controllable (alpha-8).
+4. Run sideloads and periodic callbacks.
+5. Poll the trigger event loop.
+6. Queue default commands for idle mechanisms.
+7. Promote queued commands, resolving conflicts.
+8. Mount and run each command up to its next yield point.
 
 Inspection and telemetry:
 - `currentCommand()`, `isRunning/isScheduled/isScheduledOrRunning(cmd)`, `getRunningCommands()`,
@@ -359,9 +375,13 @@ It yields immediately, and the scheduler then cancels it and its children.
   its parent chain, and a running command is defended with the highest priority in *its*
   parent chain.
 - Ancestors never conflict with their own descendants.
-- There is **no disabled-mode gating** and no per-command interrupt-behavior setting. Priority is
-  the only lever. The scheduler runs commands whatever the enable state, and actuator safety
-  comes from the HAL.
+- There is no per-command interrupt-behavior setting. Priority is the only lever.
+- **Disabled-mode gating (alpha-8).** While the robot is disabled, a command that requires any
+  mechanism whose `controllableDuringDisabled()` is `false` (the default) is rejected with
+  `RequiresUnsafeMechanisms`. If one is already running when the robot becomes disabled, its
+  **whole composition** is canceled, starting from the outermost parent. Default commands don't run
+  either. Commands that require no mechanisms aren't affected. Override the method only where motion
+  is impossible or harmless, such as LEDs or this project's simulated mechanisms.
 
 ### 5.6 Mechanisms
 
@@ -500,13 +520,13 @@ different machine throws.
   lists tools that have an entry in `<install folder>/tools/` (`<Name>.exe` on Windows,
   `<Name>.app` on macOS, a lowercase name on Linux). The installer puts these two in their own
   `advantagescope/` and `elastic/` folders and never adds a `tools/` entry. Windows gets
-  Start-menu and desktop shortcuts under **2027_alpha7 WPILib Tools**. On macOS, the archives are
+  Start-menu and desktop shortcuts under **2027_alpha8 WPILib Tools**. On macOS, the archives are
   often left unextracted as well. See [`Watching-the-Labs.md`](Watching-the-Labs.md).
-- **AdvantageScope's Mechanism tab is blank ("0 segments") with alpha-7 data:** in alpha-7, a
+- **AdvantageScope's Mechanism tab is blank ("0 segments") with alpha-7 data:** since alpha-7, a
   Mechanism2d root publishes a single `position` array instead of `x`/`y`. AdvantageScope
-  v27.0.0-alpha-6 (the version bundled with alpha-7) only reads `x`/`y`, and its parser quietly
-  gives up. Support was added to AdvantageScope's main branch on 2026-09-26 but isn't in a release
-  yet. Until then, view Mechanism2d in Glass or the Sim GUI, which are updated for the new format.
+  v27.0.0-alpha-6 (the version bundled with alpha-7 and alpha-8) only reads `x`/`y`, and its parser quietly
+  gives up. The release notes for AdvantageScope v27.0.0-beta-1 (November 2026, a separate download)
+  say it supports the new format. Otherwise, view Mechanism2d in Glass or the Sim GUI.
 - **Simulation crashes right after a WPILib update (macOS):** run `./gradlew clean`, or delete
   `build/`.
 - **Deploy blocked on macOS when several VS Code copies are installed:** allow each of them in
@@ -523,7 +543,7 @@ different machine throws.
 
 ## 7. Sources
 
-- [allwpilib alpha-7 release notes](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-7) and source (`commandsv3`, `telemetry`, `tunables`, `wpilibj`)
+- [allwpilib alpha-8 release notes](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-8), [alpha-7 release notes](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-7) and source (`commandsv3`, `telemetry`, `tunables`, `wpilibj`)
 - [GradleRIO](https://github.com/wpilibsuite/GradleRIO) and [vscode-wpilib](https://github.com/wpilibsuite/vscode-wpilib) at tag `v2027.0.0-alpha-7` (project templates)
 - [New for 2027](https://docs.wpilib.org/en/latest/docs/yearly-overview/yearly-changelog.html) · [Known Issues](https://docs.wpilib.org/en/latest/docs/yearly-overview/known-issues.html)
 - [Commands v3 Programming](https://docs.wpilib.org/en/latest/docs/software/commandbased/commands-v3/index.html) · [Commands v3 design doc](https://github.com/wpilibsuite/allwpilib/blob/main/design-docs/commands-v3.md)

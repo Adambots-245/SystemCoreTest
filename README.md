@@ -6,24 +6,24 @@ wrist and an intake), draws them on a **Mechanism2d**, and explains each step wi
 prints. You don't need a gamepad, motors, or sensors. You start each lab by setting a
 NetworkTables boolean from a dashboard.
 
-The project targets **WPILib 2027.0.0-alpha-7** and runs in desktop simulation or on a SystemCore.
+The project targets **WPILib 2027.0.0-alpha-8** and runs in desktop simulation or on a SystemCore.
 
 ## What you need
 
 | Item | Version |
 |---|---|
-| WPILib installer | [2027.0.0-alpha-7](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-7). Supported systems: Windows 11 64-bit, Ubuntu 26.04, or macOS 15+. On macOS, run `xcode-select --install` first. |
+| WPILib installer | [2027.0.0-alpha-8](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-8). Supported systems: Windows 11 64-bit, Ubuntu 26.04, or macOS 15+. On macOS, run `xcode-select --install` first. |
 | Dashboard | Nothing extra for simulation: the **Sim GUI** can start labs and draw the mechanism. **AdvantageScope** (included with WPILib) is optional, for graphs. |
-| SystemCore *(optional)* | OS image **14 or newer** (alpha-7 will not run on images 10–13) |
-| FIRST Driver Station *(optional, for a real robot)* | 2027 Alpha 7 |
+| SystemCore *(optional)* | OS image **14 or newer** (alpha-7 and alpha-8 will not run on images 10–13) |
+| FIRST Driver Station *(optional, for a real robot)* | 2027 Alpha 7 or newer |
 
 The installer bundles Java 25, so you don't need to install a JDK yourself.
 
 ## Getting started
 
-1. Install WPILib 2027 alpha-7. It installs into a `2027_alpha7` folder. Alpha releases install
-   side by side, so an older alpha can stay installed.
-2. Open this folder in **2027_alpha7 WPILib VS Code**. The installer creates a shortcut for it.
+1. Install WPILib 2027 alpha-8. It installs into the **`2027_alpha7`** folder, the same one alpha-7
+   uses, and updates it. That's normal: project files also say `2027_alpha7`, and shouldn't be changed.
+2. Open this folder in **2027_alpha8 WPILib VS Code**. The installer creates a shortcut for it.
    Don't use a regular VS Code install; it may load an older WPILib extension.
 3. Wait for the Java language server and Gradle to finish loading. The first build downloads
    dependencies.
@@ -42,7 +42,7 @@ The installer bundles Java 25, so you don't need to install a JDK yourself.
    A short live summary is in the Sim GUI's **Display** window.
 
 For graphs, and to see which command owns each mechanism, you can also connect
-**AdvantageScope**. Its Mechanism tab can't draw alpha-7 data yet, so keep using the Sim GUI for
+**AdvantageScope**. The version bundled with alpha-8 can't draw Mechanism2d data, so keep using the Sim GUI for
 the drawing.
 
 **Full step-by-step guide, including how to open AdvantageScope on Windows, macOS and Linux, plus
@@ -123,10 +123,12 @@ program (as the Sim GUI does), and from a real client connected the way a dashbo
 - A mechanism has **no default command** until you set one. Each mechanism here calls
   `setDefaultCommand(idle())` in its constructor.
 - `Scheduler.schedule()` returns a `ScheduleResult` record (`Success`, `AlreadyRunning`,
-  `LowerPriorityThanRunningCommand`, `LowerPriorityThanQueuedCommand`). You can `switch` over it.
-- The v3 scheduler doesn't stop commands when the robot is disabled, so these print and
-  NetworkTables-only labs run even while disabled. On a real robot, motor outputs are still
-  disabled by the HAL.
+  `LowerPriorityThanRunningCommand`, `LowerPriorityThanQueuedCommand`,
+  `RequiresUnsafeMechanisms`). You can `switch` over it.
+- While the robot is disabled, the v3 scheduler rejects (and cancels) commands that require a
+  mechanism (new in alpha-8). The simulated mechanisms here opt out by overriding
+  `controllableDuringDisabled()`, so the labs run even while disabled. Don't do that for a
+  mechanism with real motors.
 
 ## Further reading
 

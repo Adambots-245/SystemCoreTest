@@ -4,7 +4,8 @@ You can do everything in the **Sim GUI**, the window that opens when you simulat
 start labs, watch the mechanism move, and read the live status. **AdvantageScope** is an
 optional extra for graphs and for seeing which command owns each mechanism.
 
-These steps are for **WPILib 2027 alpha-7**.
+These steps are for **WPILib 2027 alpha-8**. Its shortcuts are named `2027_alpha8`, but it installs
+into the `2027_alpha7` folder. Both names below are intentional.
 
 ---
 
@@ -12,7 +13,7 @@ These steps are for **WPILib 2027 alpha-7**.
 
 ### Start the simulation
 
-In the 2027_alpha7 WPILib VS Code, press **Ctrl+Shift+P** (**Cmd+Shift+P** on a Mac), run
+In the 2027_alpha8 WPILib VS Code, press **Ctrl+Shift+P** (**Cmd+Shift+P** on a Mac), run
 **WPILib: Simulate Robot Code**, and pick the GUI option if it asks. You can also run
 `gradlew run` in the terminal (`./gradlew run` on macOS/Linux). The **Robot Simulation** window
 opens.
@@ -55,21 +56,21 @@ Driver Station. The full explanation of each lab step is printed in the **VS Cod
 AdvantageScope is good at **graphing** values over time and at browsing every published value.
 It comes with the WPILib install.
 
-> **Known issue:** the AdvantageScope bundled with WPILib alpha-7 (v27.0.0-alpha-6) can't draw
-> alpha-7 Mechanism2d data yet. Its **Mechanism** tab stays blank ("0 segments"). WPILib alpha-7
-> changed the Mechanism2d data format, and AdvantageScope's fix isn't in a release yet. Use the
-> Sim GUI's Mechanism2d window (Part 1) to see the drawing. Everything else in AdvantageScope
+> **Known issue:** the AdvantageScope bundled with WPILib alpha-8 (v27.0.0-alpha-6) can't draw
+> Mechanism2d data. Its **Mechanism** tab stays blank ("0 segments"). WPILib alpha-7 changed the
+> Mechanism2d data format. AdvantageScope v27.0.0-beta-1 adds support for it, but it's a separate
+> download and isn't bundled with WPILib. Use the Sim GUI's Mechanism2d window (Part 1) to see the drawing. Everything else in AdvantageScope
 > works.
 
 ### Open AdvantageScope
 
-First try **WPILib: Start Tool** in VS Code. In alpha-7, AdvantageScope usually **isn't listed**
+First try **WPILib: Start Tool** in VS Code. In alpha-8, AdvantageScope usually **isn't listed**
 there. That's a known gap in the alpha installer and doesn't mean anything is broken. Open it
 directly instead:
 
 **Windows**
-- **Start menu:** open Start, scroll to the **2027_alpha7 WPILib Tools** folder, and click
-  **AdvantageScope (WPILib) 2027_alpha7**. The same shortcut is in the **2027_alpha7 WPILib
+- **Start menu:** open Start, scroll to the **2027_alpha8 WPILib Tools** folder, and click
+  **AdvantageScope (WPILib) 2027_alpha8**. The same shortcut is in the **2027_alpha8 WPILib
   Tools** folder on your desktop.
 - If there's no shortcut, open File Explorer, go to
   `C:\Users\Public\wpilib\2027_alpha7\advantagescope\`, and double-click
@@ -94,7 +95,7 @@ cd ~/.wpilib/2027_alpha7/tools
 ln -sfn "../advantagescope/AdvantageScope (WPILib).app" AdvantageScope.app
 ```
 
-**Linux:** look for **AdvantageScope (WPILib) 2027_alpha7** in your applications menu, or run
+**Linux:** look for **AdvantageScope (WPILib) 2027_alpha8** in your applications menu, or run
 `~/.local/share/wpilib/2027_alpha7/advantagescope/advantagescope-wpilib`.
 
 ### Connect and use it
@@ -128,8 +129,8 @@ a Mac).
 | Changing a lab flag to **true** does nothing | Check that the simulation is still running and the VS Code terminal shows no error. Run only one simulation at a time. |
 | The **NetworkTables** window is missing in the Sim GUI | Use the top menu: **NetworkTables → NetworkTables View**. |
 | **Telemetry** isn't in the Sim GUI's NetworkTables menu | The robot program hasn't started publishing yet. Wait a second after the window opens, then try again. |
-| AdvantageScope's **Mechanism** tab is blank ("0 segments") | Known issue with the alpha-7 bundle (see Part 2). Use the Sim GUI's Mech2d window. |
-| AdvantageScope isn't in **WPILib: Start Tool** | Normal in alpha-7. Open it from the shortcut or the install folder (see Part 2). |
+| AdvantageScope's **Mechanism** tab is blank ("0 segments") | Known issue with the alpha-8 bundle (see Part 2). Use the Sim GUI's Mech2d window. |
+| AdvantageScope isn't in **WPILib: Start Tool** | Normal in alpha-8. Open it from the shortcut or the install folder (see Part 2). |
 | AdvantageScope's sidebar is empty | The simulation isn't running, or you chose **Connect to Robot** instead of **Connect to Simulator**. |
 | Clicking a flag in AdvantageScope does nothing | Tuning Mode is off. Click the slider icon until it is purple. |
 | Windows asks to allow network access the first time | Allow it on **private** networks. The dashboard and the robot program talk over the network, even on the same computer. |
@@ -139,5 +140,5 @@ a Mac).
 - **Glass** has the same NetworkTables window and Mechanism2d view as the Sim GUI, and it
   connects to a real robot as well.
 - **Elastic** can start labs with a **Toggle Switch** widget for each `SchedulerLab/labN`. It
-  doesn't appear in Start Tool in alpha-7 either. Use the **Elastic (WPILib) 2027_alpha7**
+  doesn't appear in Start Tool in alpha-8 either. Use the **Elastic (WPILib) 2027_alpha8**
   shortcut on Windows, or the `elastic` folder next to `advantagescope`.

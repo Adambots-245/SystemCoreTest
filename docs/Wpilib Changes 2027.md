@@ -1,6 +1,6 @@
 # FRC 2027: SystemCore, the WPILib Changes, and What It Shares with FTC
 
-*Updated October 2026 for WPILib 2027.0.0-alpha-7 · Based on official WPILib documentation and release notes, and FIRST control-system blogs. For exact APIs, see [`WPILib-2027-KB.md`](WPILib-2027-KB.md).*
+*Updated December 2026 for WPILib 2027.0.0-alpha-8 · Based on official WPILib documentation and release notes, and FIRST control-system blogs. For exact APIs, see [`WPILib-2027-KB.md`](WPILib-2027-KB.md).*
 
 ---
 
@@ -118,10 +118,10 @@ A long-standing v2 problem: a group owns every mechanism any of its children nee
 ### Priority levels instead of a binary interrupt flag
 Commands carry a priority. A new command interrupts a running one that shares a mechanism only if it has **equal or higher priority**; higher-priority work can't be preempted by lower-priority work. This gives finer control than v2's single interruptible/non-interruptible flag (a common use case is LED/status indication where error states should win).
 
-Priority conflicts can also be inspected. `Scheduler.schedule()` returns a `ScheduleResult` record that says whether the command was scheduled and, if not, which command blocked it. Since alpha 7, a command can choose to handle a failed `fork`/`await` itself instead of being canceled.
+Priority conflicts can also be inspected. `Scheduler.schedule()` returns a `ScheduleResult` record that says whether the command was scheduled and, if not, which command blocked it. Since alpha 8, the result can also say that the robot is disabled: commands that require a mechanism are rejected or canceled while disabled unless the mechanism overrides `controllableDuringDisabled()`. Since alpha 7, a command can choose to handle a failed `fork`/`await` itself instead of being canceled.
 
 ### Suspend and resume (designed, not yet available)
-The design document describes **suspending** a command while a higher-priority command runs and **resuming** it afterward. As of alpha 7 this isn't implemented: an interrupted command is canceled.
+The design document describes **suspending** a command while a higher-priority command runs and **resuming** it afterward. As of alpha 7 (not rechecked in alpha 8) this isn't implemented: an interrupted command is canceled.
 
 ### Mechanisms and default commands
 Since alpha 7, `Mechanism` is an **interface** (`class Elevator implements Mechanism`). A mechanism has **no default command** until you set one, usually `setDefaultCommand(idle())`.
@@ -143,7 +143,7 @@ v3 is built to work with the new FTC-style structure: `OpModeRobot`, `PeriodicOp
 
 Yes — the 2027 software is publicly available in **alpha**, and the documentation is live.
 
-- **WPILib 2027 alpha installers** are published on the [allwpilib releases page](https://github.com/wpilibsuite/allwpilib/releases). The WPILib [`SystemcoreTesting`](https://github.com/wpilibsuite/SystemcoreTesting) repository links all the alpha/beta software, OS images, and compatible vendor libraries. The current release is **Alpha 7** (September 2026). It requires **SystemCore image 14 or newer** and the **FIRST Driver Station Alpha 7**, and vendor libraries built for Alpha 6 or earlier do not work with it.
+- **WPILib 2027 alpha installers** are published on the [allwpilib releases page](https://github.com/wpilibsuite/allwpilib/releases). The WPILib [`SystemcoreTesting`](https://github.com/wpilibsuite/SystemcoreTesting) repository links all the alpha/beta software, OS images, and compatible vendor libraries. The current release is **Alpha 8** (October 2026). It requires **SystemCore image 14 or newer** and the **FIRST Driver Station Alpha 7 or newer**, and vendor libraries built for Alpha 6 or earlier do not work with it.
 - The **2027 documentation** is published at `docs.wpilib.org` under the *2027* / *latest* version, including a *New for 2027* changelog and *Known Issues* list.
 - **The alpha software is not compatible with the roboRIO or Control Hub** — it targets SystemCore only.
 - **SystemCore hardware** itself went to selected **alpha test teams** rather than general retail. FRC alpha teams were announced in 2025; the FTC alpha application closed in November 2025. Anyone can follow progress through the public GitHub project even without a unit.
@@ -236,5 +236,5 @@ FRC does **not** use MotionCore, the A301, or the FTC battery system — it reta
 - FIRST — *Introducing the Future Mobile Robot Controller*
 - FIRST Mentor Conference — *SystemCore/WPILib 2027*
 - WPILib Documentation: *Commands v3 Programming* (2027)
-- WPILib `allwpilib`: *v2027.0.0-alpha-7 release notes*, the *Commands v3 design document*, the `org.wpilib.command3` API, the *Telemetry* and *Tunables* migration guides, and the `hatchbotcmdv3` / `rebuiltcmdv3` examples
+- WPILib `allwpilib`: *v2027.0.0-alpha-7 and v2027.0.0-alpha-8 release notes*, the *Commands v3 design document*, the `org.wpilib.command3` API, the *Telemetry* and *Tunables* migration guides, and the `hatchbotcmdv3` / `rebuiltcmdv3` examples
 - Chief Delphi — *SystemCore / MotionCore rollout questions* and *WPILib Commands v3 Championship Conference* discussions
